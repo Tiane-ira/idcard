@@ -71,7 +71,9 @@ class IdPhotoViewModel(application: Application) : AndroidViewModel(application)
 
     fun reSegment() {
         val original = _state.value.originalBitmap ?: return
-        performSegmentation(original)
+        viewModelScope.launch {
+            performSegmentation(original)
+        }
     }
 
     fun setBackground(type: BackgroundType) {
