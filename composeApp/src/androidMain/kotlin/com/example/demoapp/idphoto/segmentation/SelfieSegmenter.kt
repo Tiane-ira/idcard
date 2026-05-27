@@ -19,7 +19,21 @@ class SelfieSegmenter {
     )
 
     suspend fun segment(bitmap: Bitmap): Bitmap {
-        val inputImage = InputImage.fromBitmap(bitmap, 0)
+        // 缩小图片加速处理，mask 结果映射回原图尺寸
+        val maxSide = 1024
+        val scale = maxSide.toFloat() / maxOf(bitmap.width, bitmap.height)
+        val smallBitmap = if (scale < 1f) {
+            Bitmap.createScaledBitmap(
+                bitmap,
+                (bitmap.width * scale).toInt(),
+                (bitmap.height * scale).toInt(),
+                true
+            )
+        } else {
+            bitmap
+        }
+
+        val inputImage = InputImage.fromBitmap(smallBitmap, 0)
 
         val segmentationMask = suspendCancellableCoroutine<com.google.mlkit.vision.segmentation.SegmentationMask> { cont ->
             segmenter.process(inputImage)
