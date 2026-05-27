@@ -11,13 +11,14 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -31,16 +32,22 @@ fun StepExport(
     selectedSize: PhotoSize,
     isProcessing: Boolean,
     savedSuccess: Boolean,
-    onSaveSingle: () -> Unit,
-    onSaveLayout: () -> Unit,
+    onSave: () -> Unit,
     onDismissSaved: () -> Unit,
     onRestart: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     if (savedSuccess) {
-        LaunchedEffect(Unit) {
-            onDismissSaved()
-        }
+        AlertDialog(
+            onDismissRequest = onDismissSaved,
+            title = { Text("保存成功") },
+            text = { Text("证件照已保存到相册") },
+            confirmButton = {
+                TextButton(onClick = onDismissSaved) {
+                    Text("确定")
+                }
+            }
+        )
     }
 
     Column(
@@ -71,12 +78,6 @@ fun StepExport(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        if (savedSuccess) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Text("已保存到相册", color = MaterialTheme.colorScheme.primary)
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-
         Column(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier
@@ -84,18 +85,11 @@ fun StepExport(
                 .padding(horizontal = 32.dp)
         ) {
             Button(
-                onClick = onSaveSingle,
+                onClick = onSave,
                 enabled = !isProcessing,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("保存到相册")
-            }
-            Button(
-                onClick = onSaveLayout,
-                enabled = !isProcessing,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("排版打印（6寸照片纸）")
             }
             OutlinedButton(
                 onClick = onRestart,

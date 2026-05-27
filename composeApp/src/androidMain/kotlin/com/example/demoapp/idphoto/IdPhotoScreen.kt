@@ -118,8 +118,7 @@ fun IdPhotoScreen(
                     selectedSize = state.selectedSize,
                     isProcessing = state.isProcessing,
                     savedSuccess = state.savedSuccess,
-                    onSaveSingle = { viewModel.saveSingle() },
-                    onSaveLayout = { viewModel.saveLayout() },
+                    onSave = { viewModel.saveSingle() },
                     onDismissSaved = { viewModel.clearSavedSuccess() },
                     onRestart = { viewModel.restart() },
                     modifier = Modifier.weight(1f)

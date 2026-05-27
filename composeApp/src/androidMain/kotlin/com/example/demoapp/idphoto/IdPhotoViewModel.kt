@@ -120,13 +120,6 @@ class IdPhotoViewModel(application: Application) : AndroidViewModel(application)
         return ImageProcessor.cropToSize(withBg, size)
     }
 
-    fun getLayoutBitmap(): Bitmap? {
-        val final = getFinalBitmap() ?: return null
-        val paperWidth = (152 / 25.4 * 300).toInt()
-        val paperHeight = (102 / 25.4 * 300).toInt()
-        return ImageProcessor.createPrintLayout(final, paperWidth, paperHeight)
-    }
-
     fun saveSingle() {
         val bitmap = getFinalBitmap() ?: return
         viewModelScope.launch {
@@ -136,21 +129,6 @@ class IdPhotoViewModel(application: Application) : AndroidViewModel(application)
                     getApplication(),
                     bitmap,
                     "id_photo_${System.currentTimeMillis()}.png"
-                )
-            }
-            _state.update { it.copy(isProcessing = false, savedSuccess = success) }
-        }
-    }
-
-    fun saveLayout() {
-        val bitmap = getLayoutBitmap() ?: return
-        viewModelScope.launch {
-            _state.update { it.copy(isProcessing = true) }
-            val success = withContext(Dispatchers.IO) {
-                PhotoExporter.saveToGallery(
-                    getApplication(),
-                    bitmap,
-                    "id_photo_layout_${System.currentTimeMillis()}.png"
                 )
             }
             _state.update { it.copy(isProcessing = false, savedSuccess = success) }
