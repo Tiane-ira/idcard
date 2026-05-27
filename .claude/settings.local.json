@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "mcp__plugin_context7_context7__query-docs",
+      "WebFetch(domain:developers.google.com)",
+      "Skill(brainstorming)",
+      "Skill(writing-plans)",
+      "Skill(subagent-driven-development)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(./gradlew.bat :composeApp:assembleDebug)",
+      "Bash(gradlew.bat :composeApp:assembleDebug)",
+      "Bash(mv composeApp/src/androidMain/kotlin/com/example/demoapp/* composeApp/src/androidMain/kotlin/com/xrj4j/idcard/)",
+      "Bash(mv composeApp/src/commonMain/kotlin/com/example/demoapp/* composeApp/src/commonMain/kotlin/com/xrj4j/idcard/)",
+      "Bash(mv composeApp/src/iosMain/kotlin/com/example/demoapp/* composeApp/src/iosMain/kotlin/com/xrj4j/idcard/)"
+    ]
+  }
+}
