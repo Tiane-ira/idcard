@@ -70,11 +70,11 @@ class SelfieSegmenter {
             maskData[i] = buffer.float
         }
 
-        // 预处理：阈值去噪 + 多次模糊平滑毛刺
+        // 预处理：阈值去噪 + 轻微模糊平滑毛刺
         for (i in maskData.indices) {
-            maskData[i] = if (maskData[i] < 0.1f) 0f else maskData[i]
+            maskData[i] = if (maskData[i] < 0.3f) 0f else maskData[i]
         }
-        val blurred = blurMask(maskData, maskWidth, maskHeight, radius = 3, passes = 3)
+        val blurred = blurMask(maskData, maskWidth, maskHeight, radius = 1, passes = 1)
 
         // 双线性插值采样 mask，平滑边缘
         for (y in 0 until height) {
