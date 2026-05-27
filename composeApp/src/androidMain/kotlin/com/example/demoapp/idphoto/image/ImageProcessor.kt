@@ -1,17 +1,36 @@
 package com.example.demoapp.idphoto.image
 
 import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.graphics.Color
 import com.example.demoapp.idphoto.model.PhotoSize
 
 object ImageProcessor {
 
     fun applyBackground(foreground: Bitmap, bgColor: Int): Bitmap {
-        val result = Bitmap.createBitmap(foreground.width, foreground.height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(result)
-        canvas.drawColor(bgColor)
-        canvas.drawBitmap(foreground, 0f, 0f, null)
+        val width = foreground.width
+        val height = foreground.height
+        val result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+
+        val fgPixels = IntArray(width * height)
+        val outPixels = IntArray(width * height)
+        foreground.getPixels(fgPixels, 0, width, 0, 0, width, height)
+
+        val bgR = Color.red(bgColor)
+        val bgG = Color.green(bgColor)
+        val bgB = Color.blue(bgColor)
+
+        for (i in fgPixels.indices) {
+            val alpha = (fgPixels[i] ushr 24) and 0xFF
+            if (alpha > 128) {
+                // 前景像素：保留原色，设为不透明
+                outPixels[i] = fgPixels[i] or 0xFF000000.toInt()
+            } else {
+                // 背景像素：使用背景色
+                outPixels[i] = bgColor
+            }
+        }
+
+        result.setPixels(outPixels, 0, width, 0, 0, width, height)
         return result
     }
 
@@ -40,36 +59,5 @@ object ImageProcessor {
 
         val cropped = Bitmap.createBitmap(source, offsetX, offsetY, cropWidth, cropHeight)
         return Bitmap.createScaledBitmap(cropped, targetSize.widthPx, targetSize.heightPx, true)
-    }
-
-    fun createPrintLayout(
-        idPhoto: Bitmap,
-        paperWidthPx: Int,
-        paperHeightPx: Int,
-        paddingPx: Int = 10
-    ): Bitmap {
-        val layout = Bitmap.createBitmap(paperWidthPx, paperHeightPx, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(layout)
-        canvas.drawColor(Color.WHITE)
-
-        val photoW = idPhoto.width
-        val photoH = idPhoto.height
-
-        val cols = (paperWidthPx + paddingPx) / (photoW + paddingPx)
-        val rows = (paperHeightPx + paddingPx) / (photoH + paddingPx)
-
-        val totalW = cols * photoW + (cols - 1) * paddingPx
-        val totalH = rows * photoH + (rows - 1) * paddingPx
-        val startX = (paperWidthPx - totalW) / 2
-        val startY = (paperHeightPx - totalH) / 2
-
-        for (row in 0 until rows) {
-            for (col in 0 until cols) {
-                val x = startX + col * (photoW + paddingPx)
-                val y = startY + row * (photoH + paddingPx)
-                canvas.drawBitmap(idPhoto, x.toFloat(), y.toFloat(), null)
-            }
-        }
-        return layout
     }
 }
