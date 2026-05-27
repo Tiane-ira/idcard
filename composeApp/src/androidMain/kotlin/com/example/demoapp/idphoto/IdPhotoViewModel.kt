@@ -7,6 +7,7 @@ import android.net.Uri
 import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.demoapp.idphoto.api.RemoveBgClient
 import com.example.demoapp.idphoto.image.ImageProcessor
 import com.example.demoapp.idphoto.model.BackgroundType
 import com.example.demoapp.idphoto.model.PhotoSize
@@ -29,7 +30,9 @@ data class IdPhotoState(
     val selectedSize: PhotoSize = PhotoSizePresets.ONE_INCH,
     val isProcessing: Boolean = false,
     val error: String? = null,
-    val savedSuccess: Boolean = false
+    val savedSuccess: Boolean = false,
+    val useRemoteApi: Boolean = false,
+    val removeBgApiKey: String = ""
 )
 
 class IdPhotoViewModel(application: Application) : AndroidViewModel(application) {
@@ -38,6 +41,14 @@ class IdPhotoViewModel(application: Application) : AndroidViewModel(application)
     val state: StateFlow<IdPhotoState> = _state.asStateFlow()
 
     private val segmenter = SelfieSegmenter()
+
+    fun toggleApiMode() {
+        _state.update { it.copy(useRemoteApi = !it.useRemoteApi) }
+    }
+
+    fun setApiKey(key: String) {
+        _state.update { it.copy(removeBgApiKey = key) }
+    }
 
     fun loadPhoto(uri: Uri) {
         viewModelScope.launch {
@@ -60,8 +71,16 @@ class IdPhotoViewModel(application: Application) : AndroidViewModel(application)
     private suspend fun performSegmentation(bitmap: Bitmap) {
         _state.update { it.copy(isProcessing = true, error = null) }
         try {
-            val segmented = withContext(Dispatchers.Default) {
-                segmenter.segment(bitmap)
+            val segmented = if (_state.value.useRemoteApi) {
+                val apiKey = _state.value.removeBgApiKey
+                if (apiKey.isBlank()) throw Exception("请先设置 remove.bg API Key")
+                withContext(Dispatchers.IO) {
+                    RemoveBgClient.removeBackground(bitmap, apiKey)
+                }
+            } else {
+                withContext(Dispatchers.Default) {
+                    segmenter.segment(bitmap)
+                }
             }
             _state.update { it.copy(segmentedBitmap = segmented, isProcessing = false) }
         } catch (e: Exception) {
@@ -103,7 +122,6 @@ class IdPhotoViewModel(application: Application) : AndroidViewModel(application)
 
     fun getLayoutBitmap(): Bitmap? {
         val final = getFinalBitmap() ?: return null
-        // 6寸照片纸: 152x102mm at 300dpi
         val paperWidth = (152 / 25.4 * 300).toInt()
         val paperHeight = (102 / 25.4 * 300).toInt()
         return ImageProcessor.createPrintLayout(final, paperWidth, paperHeight)
@@ -144,7 +162,9 @@ class IdPhotoViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun restart() {
-        _state.value = IdPhotoState()
+        val keepApiKey = _state.value.removeBgApiKey
+        val keepUseRemote = _state.value.useRemoteApi
+        _state.value = IdPhotoState(removeBgApiKey = keepApiKey, useRemoteApi = keepUseRemote)
     }
 
     override fun onCleared() {

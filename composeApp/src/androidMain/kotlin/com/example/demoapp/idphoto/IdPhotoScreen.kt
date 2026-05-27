@@ -3,18 +3,28 @@ package com.example.demoapp.idphoto
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
@@ -32,10 +42,46 @@ fun IdPhotoScreen(
     viewModel: IdPhotoViewModel = viewModel()
 ) {
     val state by viewModel.state.collectAsState()
+    var showApiKeyDialog by remember { mutableStateOf(false) }
+
+    if (showApiKeyDialog) {
+        ApiKeyDialog(
+            currentKey = state.removeBgApiKey,
+            onConfirm = { key ->
+                viewModel.setApiKey(key)
+                showApiKeyDialog = false
+            },
+            onDismiss = { showApiKeyDialog = false }
+        )
+    }
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("证件照制作") })
+            TopAppBar(
+                title = { Text("证件照制作") },
+                actions = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(end = 8.dp)
+                    ) {
+                        Text(
+                            text = if (state.useRemoteApi) "API" else "本地",
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Switch(
+                            checked = state.useRemoteApi,
+                            onCheckedChange = {
+                                if (!state.useRemoteApi && state.removeBgApiKey.isBlank()) {
+                                    showApiKeyDialog = true
+                                } else {
+                                    viewModel.toggleApiMode()
+                                }
+                            }
+                        )
+                    }
+                }
+            )
         }
     ) { padding ->
         Column(
@@ -100,4 +146,47 @@ fun IdPhotoScreen(
             }
         }
     }
+}
+
+@Composable
+private fun ApiKeyDialog(
+    currentKey: String,
+    onConfirm: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var key by remember { mutableStateOf(currentKey) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("设置 remove.bg API Key") },
+        text = {
+            Column {
+                Text(
+                    "前往 remove.bg 注册获取免费 API Key（每月 50 次）",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Spacer(modifier = Modifier.padding(8.dp))
+                OutlinedTextField(
+                    value = key,
+                    onValueChange = { key = it },
+                    label = { Text("API Key") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onConfirm(key) },
+                enabled = key.isNotBlank()
+            ) {
+                Text("确认")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("取消")
+            }
+        }
+    )
 }
