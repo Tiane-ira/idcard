@@ -49,14 +49,39 @@ class SelfieSegmenter {
         val maskWidth = mask.width
         val maskHeight = mask.height
 
+        // 读取 mask 数据到浮点数组
+        val maskData = FloatArray(maskWidth * maskHeight)
+        for (i in maskData.indices) {
+            maskData[i] = buffer.float
+        }
+
+        // 双线性插值采样 mask，平滑边缘
         for (y in 0 until height) {
             for (x in 0 until width) {
-                val maskX = (x.toFloat() / width * maskWidth).toInt().coerceIn(0, maskWidth - 1)
-                val maskY = (y.toFloat() / height * maskHeight).toInt().coerceIn(0, maskHeight - 1)
-                val maskIndex = maskY * maskWidth + maskX
-                buffer.position(maskIndex * 4)
-                val confidence = buffer.float
-                val alpha = (confidence * 255).toInt().coerceIn(0, 255)
+                val fx = x.toFloat() / width * (maskWidth - 1)
+                val fy = y.toFloat() / height * (maskHeight - 1)
+
+                val x0 = fx.toInt().coerceIn(0, maskWidth - 1)
+                val y0 = fy.toInt().coerceIn(0, maskHeight - 1)
+                val x1 = (x0 + 1).coerceIn(0, maskWidth - 1)
+                val y1 = (y0 + 1).coerceIn(0, maskHeight - 1)
+
+                val dx = fx - x0
+                val dy = fy - y0
+
+                val v00 = maskData[y0 * maskWidth + x0]
+                val v10 = maskData[y0 * maskWidth + x1]
+                val v01 = maskData[y1 * maskWidth + x0]
+                val v11 = maskData[y1 * maskWidth + x1]
+
+                val confidence = v00 * (1 - dx) * (1 - dy) +
+                        v10 * dx * (1 - dy) +
+                        v01 * (1 - dx) * dy +
+                        v11 * dx * dy
+
+                // 边缘平滑：使用 smoothstep 函数柔化过渡
+                val smoothConfidence = smoothstep(confidence)
+                val alpha = (smoothConfidence * 255).toInt().coerceIn(0, 255)
                 val pixelIndex = y * width + x
                 pixels[pixelIndex] = (pixels[pixelIndex] and 0x00FFFFFF) or (alpha shl 24)
             }
@@ -64,6 +89,11 @@ class SelfieSegmenter {
 
         result.setPixels(pixels, 0, width, 0, 0, width, height)
         return result
+    }
+
+    private fun smoothstep(edge: Float): Float {
+        val x = edge.coerceIn(0f, 1f)
+        return x * x * (3 - 2 * x)
     }
 
     fun close() {
