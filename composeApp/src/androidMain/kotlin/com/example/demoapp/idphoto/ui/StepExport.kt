@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,6 +34,7 @@ fun StepExport(
     onSaveSingle: () -> Unit,
     onSaveLayout: () -> Unit,
     onDismissSaved: () -> Unit,
+    onRestart: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     if (savedSuccess) {
@@ -94,6 +96,12 @@ fun StepExport(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("排版打印（6寸照片纸）")
+            }
+            OutlinedButton(
+                onClick = onRestart,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("重新开始")
             }
         }
     }

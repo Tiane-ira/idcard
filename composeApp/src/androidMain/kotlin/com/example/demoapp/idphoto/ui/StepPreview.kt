@@ -3,10 +3,8 @@ package com.example.demoapp.idphoto.ui
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -31,7 +28,6 @@ fun StepPreview(
     isProcessing: Boolean,
     error: String?,
     onReSegment: () -> Unit,
-    onConfirm: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -77,15 +73,8 @@ fun StepPreview(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            OutlinedButton(onClick = onReSegment, enabled = !isProcessing) {
-                Text("重新抠图")
-            }
-            Button(onClick = onConfirm, enabled = segmentedBitmap != null && !isProcessing) {
-                Text("确认")
-            }
+        Button(onClick = onReSegment, enabled = !isProcessing) {
+            Text("重新抠图")
         }
     }
 }

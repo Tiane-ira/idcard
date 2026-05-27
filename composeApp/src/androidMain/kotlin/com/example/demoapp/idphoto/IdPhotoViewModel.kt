@@ -143,6 +143,10 @@ class IdPhotoViewModel(application: Application) : AndroidViewModel(application)
         _state.update { it.copy(savedSuccess = false) }
     }
 
+    fun restart() {
+        _state.value = IdPhotoState()
+    }
+
     override fun onCleared() {
         super.onCleared()
         segmenter.close()
