@@ -15,6 +15,7 @@ class SelfieSegmenter {
     private val segmenter = Segmentation.getClient(
         SelfieSegmenterOptions.Builder()
             .setDetectorMode(SelfieSegmenterOptions.SINGLE_IMAGE_MODE)
+            .enableRawSizeMask()
             .build()
     )
 
