@@ -55,6 +55,12 @@ class SelfieSegmenter {
             maskData[i] = buffer.float
         }
 
+        // 预处理：阈值去噪 + 多次模糊平滑毛刺
+        for (i in maskData.indices) {
+            maskData[i] = if (maskData[i] < 0.1f) 0f else maskData[i]
+        }
+        val blurred = blurMask(maskData, maskWidth, maskHeight, radius = 3, passes = 3)
+
         // 双线性插值采样 mask，平滑边缘
         for (y in 0 until height) {
             for (x in 0 until width) {
@@ -69,10 +75,10 @@ class SelfieSegmenter {
                 val dx = fx - x0
                 val dy = fy - y0
 
-                val v00 = maskData[y0 * maskWidth + x0]
-                val v10 = maskData[y0 * maskWidth + x1]
-                val v01 = maskData[y1 * maskWidth + x0]
-                val v11 = maskData[y1 * maskWidth + x1]
+                val v00 = blurred[y0 * maskWidth + x0]
+                val v10 = blurred[y0 * maskWidth + x1]
+                val v01 = blurred[y1 * maskWidth + x0]
+                val v11 = blurred[y1 * maskWidth + x1]
 
                 val confidence = v00 * (1 - dx) * (1 - dy) +
                         v10 * dx * (1 - dy) +
@@ -89,6 +95,32 @@ class SelfieSegmenter {
 
         result.setPixels(pixels, 0, width, 0, 0, width, height)
         return result
+    }
+
+    private fun blurMask(data: FloatArray, w: Int, h: Int, radius: Int, passes: Int): FloatArray {
+        var src = data
+        var dst = FloatArray(data.size)
+        repeat(passes) {
+            for (y in 0 until h) {
+                for (x in 0 until w) {
+                    var sum = 0f
+                    var count = 0
+                    for (dy in -radius..radius) {
+                        for (dx in -radius..radius) {
+                            val nx = (x + dx).coerceIn(0, w - 1)
+                            val ny = (y + dy).coerceIn(0, h - 1)
+                            sum += src[ny * w + nx]
+                            count++
+                        }
+                    }
+                    dst[y * w + x] = sum / count
+                }
+            }
+            val tmp = src
+            src = dst
+            dst = tmp
+        }
+        return src
     }
 
     private fun smoothstep(edge: Float): Float {
