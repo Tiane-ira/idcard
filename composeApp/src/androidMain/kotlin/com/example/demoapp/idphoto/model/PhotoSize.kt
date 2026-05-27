@@ -4,22 +4,11 @@ data class PhotoSize(
     val name: String,
     val widthMm: Int,
     val heightMm: Int,
-    val minLongSidePx: Int = 1500
+    val dpi: Int = 300
 ) {
-    val aspectRatio: Float get() = widthMm.toFloat() / heightMm.toFloat()
-
-    val widthPx: Int
-    val heightPx: Int
-
-    init {
-        if (widthMm >= heightMm) {
-            widthPx = minLongSidePx
-            heightPx = (minLongSidePx / aspectRatio).toInt()
-        } else {
-            heightPx = minLongSidePx
-            widthPx = (minLongSidePx * aspectRatio).toInt()
-        }
-    }
+    val widthPx: Int get() = (widthMm / 25.4 * dpi).toInt()
+    val heightPx: Int get() = (heightMm / 25.4 * dpi).toInt()
+    val aspectRatio: Float get() = widthPx.toFloat() / heightPx.toFloat()
 }
 
 object PhotoSizePresets {
